@@ -6,16 +6,7 @@ style = "light"
 keyboard = "terminal"
 
 function get_keyboard(id, alphabet)
-    if id == "" then
-        return keyboard
-    end
-    if string.find(alphabet, "%d") then
-        return "qwerty36"
-    end
-    if string.find(alphabet, "/") then
-        return "qwerty27"
-    end
-    return keyboard
+    return "terminal"
 end
 
 --自定义ai配置，未做流式输出兼容，需关闭流式输出
