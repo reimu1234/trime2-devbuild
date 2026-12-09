@@ -18,6 +18,8 @@ jobs:
       BUILD_VERSION_NAME: 0.9.9-devtest
       BUILD_GIT_REPO: https://github.com/reimu1234/trime2-devbuild
       BUILD_COMMIT_HASH: ${{ github.sha }}
+      ORG_GRADLE_PROJECT_API_KEY: devtest
+      ORG_GRADLE_PROJECT_API_ID: devtest
     steps:
       - name: Checkout
         uses: actions/checkout@v5
