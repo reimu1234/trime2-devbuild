@@ -61,7 +61,13 @@ jobs:
           done
 
       - name: Prepare gradle.properties
-        run: printf 'android.useAndroidX=true\norg.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8\n' > gradle.properties
+        run: printf 'android.useAndroidX=true\norg.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8\nAPI_KEY="devtest"\nAPI_ID="devtest"\n' > gradle.properties
+
+      - name: Fetch androidsvg jar
+        run: |
+          mkdir -p app/libs
+          curl -fL -o app/libs/androidsvg-1.4.jar \
+            "https://maven-central.storage-download.googleapis.com/maven2/com/caverock/androidsvg/1.4/androidsvg-1.4.jar"
 
       - name: Build debug Trime
         run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
