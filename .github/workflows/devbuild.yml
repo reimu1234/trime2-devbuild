@@ -50,8 +50,17 @@ jobs:
             -keypass devtest123 -alias devtest -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=trime-devtest, OU=dev, O=dev, L=dev, ST=dev, C=CN"
 
+      - name: Check repos
+        run: |
+          for u in \
+            "https://maven.aliyun.com/repository/public/com/google/devtools/ksp/com.google.devtools.ksp.gradle.plugin/2.2.0-2.0.2/com.google.devtools.ksp.gradle.plugin-2.2.0-2.0.2.pom" \
+            "https://repo.maven.apache.org/maven2/com/google/devtools/ksp/com.google.devtools.ksp.gradle.plugin/2.2.0-2.0.2/com.google.devtools.ksp.gradle.plugin-2.2.0-2.0.2.pom" \
+            "https://plugins.gradle.org/m2/com/google/devtools/ksp/com.google.devtools.ksp.gradle.plugin/2.2.0-2.0.2/com.google.devtools.ksp.gradle.plugin-2.2.0-2.0.2.pom" ; do
+            echo "$u -> $(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$u")"
+          done
+
       - name: Build debug Trime
-        run: ./gradlew :app:assembleDebug --no-daemon
+        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
