@@ -3,7 +3,7 @@ author = "nirenr"
 version = "1.0"
 description = "中文兔输入法内置默认主题，提供键盘布局、预设按键及多套配色样式。"
 style = "light"
-keyboard = "qwerty26"
+keyboard = "terminal"
 
 function get_keyboard(id, alphabet)
     if id == "" then
