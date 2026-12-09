@@ -53,9 +53,10 @@ jobs:
       - name: Check repos
         run: |
           for u in \
-            "https://maven.aliyun.com/repository/public/com/google/devtools/ksp/com.google.devtools.ksp.gradle.plugin/2.2.0-2.0.2/com.google.devtools.ksp.gradle.plugin-2.2.0-2.0.2.pom" \
-            "https://repo.maven.apache.org/maven2/com/google/devtools/ksp/com.google.devtools.ksp.gradle.plugin/2.2.0-2.0.2/com.google.devtools.ksp.gradle.plugin-2.2.0-2.0.2.pom" \
-            "https://plugins.gradle.org/m2/com/google/devtools/ksp/com.google.devtools.ksp.gradle.plugin/2.2.0-2.0.2/com.google.devtools.ksp.gradle.plugin-2.2.0-2.0.2.pom" ; do
+            "https://maven-central.storage-download.googleapis.com/maven2/com/google/devtools/ksp/com.google.devtools.ksp.gradle.plugin/2.2.0-2.0.2/com.google.devtools.ksp.gradle.plugin-2.2.0-2.0.2.pom" \
+            "https://repo.huaweicloud.com/repository/maven/com/google/devtools/ksp/com.google.devtools.ksp.gradle.plugin/2.2.0-2.0.2/com.google.devtools.ksp.gradle.plugin-2.2.0-2.0.2.pom" \
+            "https://mirrors.cloud.tencent.com/nexus/repository/maven-public/com/google/devtools/ksp/com.google.devtools.ksp.gradle.plugin/2.2.0-2.0.2/com.google.devtools.ksp.gradle.plugin-2.2.0-2.0.2.pom" \
+            "https://repo.maven.apache.org/maven2/com/google/devtools/ksp/com.google.devtools.ksp.gradle.plugin/2.2.0-2.0.2/com.google.devtools.ksp.gradle.plugin-2.2.0-2.0.2.pom" ; do
             echo "$u -> $(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$u")"
           done
 
