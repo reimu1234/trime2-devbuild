@@ -1,0 +1,45 @@
+# SPDX-FileCopyrightText: 2015 - 2024 Rime community
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+name: DevBuild
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      BUILD_ABI: arm64-v8a
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: "temurin"
+          java-version: 17
+          cache: "gradle"
+
+      - name: Install NDK and CMake
+        run: |
+          SDKMANAGER="$(ls -d ${ANDROID_HOME}/cmdline-tools/*/bin | head -n1)/sdkmanager"
+          yes | "${SDKMANAGER}" --licenses > /dev/null 2>&1 || true
+          "${SDKMANAGER}" --install "ndk;28.0.13004108" "cmake;3.31.6" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Build debug Trime
+        run: ./gradlew :app:assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: trime-devtest
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 30
