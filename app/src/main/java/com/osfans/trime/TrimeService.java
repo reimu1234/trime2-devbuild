@@ -870,6 +870,9 @@ public class TrimeService extends InputMethodService {
         String s = event.getText();
         if (BuildConfig.DEBUG) android.util.Log.w(TAG, "onEvent:4 " + s);
         if (!TextUtils.isEmpty(s)) {
+            // 終端輸入框沒有 inline 組字，字元直接換成應用按鍵，組合鍵才有意義
+            if (isTerminalInput(getCurrentInputEditorInfo()) && sendTerminalText(s, modifierMask))
+                return;
             onText(s);
         } else if (event.getCode() > 0) {
             int code = event.getCode();
@@ -991,6 +994,16 @@ public class TrimeService extends InputMethodService {
 
     public void onKey(int keyCode, int mask) {
         if (BuildConfig.DEBUG) android.util.Log.w(TAG, "onKey: " + keyCode);
+        if (isTerminalInput(getCurrentInputEditorInfo())) {
+            // 終端裡按鍵交給應用自己解釋（Esc、Tab、方向鍵、Ctrl 組合等）
+            keyUpNeeded = false;
+            if (keyCode >= Key.getSymbolStart()) {
+                commitText(Event.getDisplayLabel(keyCode));
+            } else {
+                sendDownUpKeyEvents(keyCode, mask);
+            }
+            return;
+        }
         if (handleKey(keyCode, mask)) return;
         if (keyCode >= Key.getSymbolStart()) {
             keyUpNeeded = false;
@@ -1112,6 +1125,41 @@ public class TrimeService extends InputMethodService {
     private boolean isTerminalInput(EditorInfo info) {
         if (info == null || info.packageName == null) return false;
         return "com.termux".equals(info.packageName) || info.packageName.startsWith("com.termux.");
+    }
+
+    private boolean isTerminalInput() {
+        return isTerminalInput(getCurrentInputEditorInfo());
+    }
+
+    /**
+     * 終端輸入框無法顯示組字與候選，字串逐字換成應用按鍵事件發送；
+     * 換不出按鍵碼的字元仍按文字提交，避免丟字。
+     */
+    private boolean sendTerminalText(String text, int mask) {
+        if (TextUtils.isEmpty(text)) return false;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            int keyCode = charToKeyCode(c);
+            if (keyCode == 0) {
+                if (mask != 0) return false;
+                commitText(String.valueOf(c));
+                continue;
+            }
+            int charMask = mask;
+            if (c >= 'A' && c <= 'Z') charMask |= KeyEvent.META_SHIFT_ON;
+            sendDownUpKeyEvents(keyCode, charMask);
+        }
+        keyUpNeeded = false;
+        return true;
+    }
+
+    /** 字元轉 Android 按鍵碼，覆蓋終端裡常用的字母、數字與空白。 */
+    private static int charToKeyCode(char c) {
+        if (c >= 'a' && c <= 'z') return KeyEvent.KEYCODE_A + (c - 'a');
+        if (c >= 'A' && c <= 'Z') return KeyEvent.KEYCODE_A + (c - 'A');
+        if (c >= '0' && c <= '9') return KeyEvent.KEYCODE_0 + (c - '0');
+        if (c == ' ') return KeyEvent.KEYCODE_SPACE;
+        return 0;
     }
 
     private boolean canHandleHardwareKey(int keyCode) {
