@@ -20,6 +20,10 @@ jobs:
       BUILD_COMMIT_HASH: ${{ github.sha }}
       ORG_GRADLE_PROJECT_API_KEY: devtest
       ORG_GRADLE_PROJECT_API_ID: devtest
+      ORG_GRADLE_PROJECT_signKeyFile: /home/runner/devtest.keystore
+      ORG_GRADLE_PROJECT_signKeyStorePwd: devtest123
+      ORG_GRADLE_PROJECT_signKeyAlias: devtest
+      ORG_GRADLE_PROJECT_signKeyPwd: devtest123
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -40,9 +44,14 @@ jobs:
           yes | "${SDKMANAGER}" --licenses > /dev/null 2>&1 || true
           "${SDKMANAGER}" --install "ndk;28.0.13004108" "cmake;3.31.6" "platforms;android-35" "build-tools;35.0.0"
 
+      - name: Create debug keystore
+        run: |
+          keytool -genkeypair -v -keystore /home/runner/devtest.keystore -storepass devtest123 \
+            -keypass devtest123 -alias devtest -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=trime-devtest, OU=dev, O=dev, L=dev, ST=dev, C=CN"
+
       - name: Build debug Trime
         run: ./gradlew :app:assembleDebug --no-daemon
-
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
