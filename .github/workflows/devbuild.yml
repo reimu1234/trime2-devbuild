@@ -60,6 +60,9 @@ jobs:
             echo "$u -> $(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$u")"
           done
 
+      - name: Prepare gradle.properties
+        run: printf 'android.useAndroidX=true\norg.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8\n' > gradle.properties
+
       - name: Build debug Trime
         run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
       - name: Upload APK
